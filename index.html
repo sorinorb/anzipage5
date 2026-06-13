@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Generator Video - @prompt.ideas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Prism.js untuk syntax highlighting JSON -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        select option {
+            background-color: #334155;
+        }
+        ::selection {
+            background-color: #10b981;
+            color: white;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            max-height: 200px;
+        }
+        .checkbox-label {
+            transition: all 0.2s ease;
+        }
+        .checkbox-label:hover {
+            transform: translateY(-1px);
+        }
+        .selected-count {
+            font-size: 0.75rem;
+            background-color: #10b981;
+            color: white;
+            border-radius: 9999px;
+            padding: 2px 8px;
+            margin-left: 8px;
+        }
+        .json-preview {
+            background-color: #1e293b;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .json-preview pre {
+            margin: 0;
+            padding: 1rem;
+            font-size: 0.75rem;
+        }
+        .output-tab {
+            transition: all 0.2s ease;
+        }
+        .output-tab.active {
+            background-color: #10b981;
+            color: white;
+        }
+        .output-tab:not(.active):hover {
+            background-color: #334155;
+        }
+        .copy-json-btn {
+            transition: all 0.2s ease;
+        }
+        .copy-json-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-t-2xl p-6 shadow-xl">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="bg-white/20 backdrop-blur-sm p-2 rounded-lg">
+                    <i data-lucide="video" class="w-8 h-8 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Prompt Generator Video</h1>
+                    <p class="text-emerald-100 text-sm">by @prompt.ideas</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-slate-800 rounded-b-2xl shadow-xl p-6 space-y-6">
+            <!-- Opsi Format Output (Baru) -->
+            <div class="bg-slate-700/30 rounded-xl p-3 border border-emerald-500/30">
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    Format Output Prompt:
+                </label>
+                <div class="flex gap-3">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="outputFormat" value="text" checked class="text-emerald-500 focus:ring-emerald-500">
+                        <span class="text-white text-sm flex items-center gap-1">
+                            <i data-lucide="type" class="w-4 h-4"></i>
+                            Teks
+                        </span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="outputFormat" value="json" class="text-emerald-500 focus:ring-emerald-500">
+                        <span class="text-white text-sm flex items-center gap-1">
+                            <i data-lucide="braces" class="w-4 h-4"></i>
+                            JSON
+                        </span>
+                    </label>
+                </div>
+                <p class="text-slate-400 text-xs mt-2">JSON format lebih terstruktur dan mudah diparsing untuk integrasi API</p>
+            </div>
+
+            <!-- Ciri-Ciri Subjek/Karakter -->
+            <div class="bg-slate-700/50 rounded-xl p-4 border border-emerald-500/30">
+                <label class="block text-emerald-400 text-sm font-semibold mb-3 flex items-center gap-2">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    Ciri-Ciri Subjek/Karakter:
+                    <span id="selectedCount" class="selected-count">0 dipilih</span>
+                </label>
+                
+                <!-- Gender dan Usia -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-slate-300 text-sm font-medium mb-2">Gender:</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                                <input type="checkbox" name="gender" value="male" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                                <span class="text-white text-sm">Pria</span>
+                            </label>
+                            <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                                <input type="checkbox" name="gender" value="female" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                                <span class="text-white text-sm">Wanita</span>
+                            </label>
+                            <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                                <input type="checkbox" name="gender" value="androgynous" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                                <span class="text-white text-sm">Androgini</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-slate-300 text-sm font-medium mb-2">Usia:</label>
+                        <select id="usia" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                            <option value="" selected>Tidak spesifik</option>
+                            <option value="anak-anak (5-12 tahun)">Anak-anak (5-12 tahun)</option>
+                            <option value="remaja (13-19 tahun)">Remaja (13-19 tahun)</option>
+                            <option value="dewasa muda (20-35 tahun)">Dewasa muda (20-35 tahun)</option>
+                            <option value="paruh baya (36-55 tahun)">Paruh baya (36-55 tahun)</option>
+                            <option value="lanjut usia (56+ tahun)">Lanjut usia (56+ tahun)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Penampilan Fisik -->
+                <div class="mb-4">
+                    <label class="block text-slate-300 text-sm font-medium mb-2">Penampilan Fisik:</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="rambut panjang" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Rambut Panjang</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="rambut pendek" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Rambut Pendek</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="berjilbab" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Berjilbab</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="berkacamata" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Berkacamata</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="berjenggot" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Berjenggot</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="tato" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Tato</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="tampan" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Tampan</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="penampilan" value="cantik" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Cantik</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Gaya Berpakaian -->
+                <div class="mb-4">
+                    <label class="block text-slate-300 text-sm font-medium mb-2">Gaya Berpakaian:</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="formal" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Formal</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="kasual" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Kasual</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="bohemian" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Bohemian</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="sporty" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Sporty</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="elegan" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Elegan</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="vintage" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Vintage</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="tradisional" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Tradisional</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="pakaian" value="modern" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Modern</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Profesi/Karakter -->
+                <div>
+                    <label class="block text-slate-300 text-sm font-medium mb-2">Profesi/Karakter:</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="pelajar" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Pelajar</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="profesional" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Profesional</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="seniman" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Seniman</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="atlet" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Atlet</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="ilmuwan" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Ilmuwan</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="petualang" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Petualang</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="entrepreneur" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Entrepreneur</span>
+                        </label>
+                        <label class="checkbox-label flex items-center bg-slate-600 hover:bg-slate-500 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                            <input type="checkbox" name="profesi" value="meditator" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-700">
+                            <span class="text-white text-sm">Meditator</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Input Custom -->
+                <div class="mt-4">
+                    <label class="block text-slate-300 text-sm font-medium mb-2">
+                        Ciri-Ciri Lainnya (opsional):
+                    </label>
+                    <input type="text" id="ciriLainnya" placeholder="Contoh: kulit sawo matang, tinggi 170cm, rambut ikal" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition-colors"/>
+                </div>
+            </div>
+
+            <!-- Aksi -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2">
+                    Aksi:
+                </label>
+                <input type="text" id="aksi" placeholder="membaca buku" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition-colors"/>
+            </div>
+
+            <!-- Ekspresi -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2">
+                    Ekspresi:
+                </label>
+                <input type="text" id="ekspresi" placeholder="tersenyum bahagia" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition-colors"/>
+            </div>
+
+            <!-- Perkataan -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    Perkataan / Dialog:
+                </label>
+                <textarea id="perkataan" placeholder="Masukkan dialog atau perkataan yang diucapkan dalam video." class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition-colors" rows="3"></textarea>
+                
+                <!-- Tipe Perkataan -->
+                <div class="mt-3">
+                    <label class="block text-emerald-400 text-sm font-semibold mb-2">
+                        Tipe Perkataan:
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <label class="flex items-center">
+                            <input type="radio" name="tipePerkataan" value="dialog" checked class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-800">
+                            <span class="text-white text-sm">Dialog</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="tipePerkataan" value="monolog" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-800">
+                            <span class="text-white text-sm">Monolog</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="tipePerkataan" value="narasi" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-800">
+                            <span class="text-white text-sm">Narasi</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="tipePerkataan" value="voiceover" class="mr-2 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-800">
+                            <span class="text-white text-sm">Voice Over</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Emosi Perkataan -->
+                <div class="mt-3">
+                    <label class="block text-emerald-400 text-sm font-semibold mb-2">
+                        Emosi Perkataan:
+                    </label>
+                    <select id="emosiPerkataan" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                        <option value="" selected>Tidak spesifik</option>
+                        <option value="bahagia">Bahagia</option>
+                        <option value="sedih">Sedih</option>
+                        <option value="marah">Marah</option>
+                        <option value="tenang">Tenang</option>
+                        <option value="bersemangat">Bersemangat</option>
+                        <option value="serius">Serius</option>
+                        <option value="lucu">Lucu</option>
+                        <option value="misterius">Misterius</option>
+                        <option value="romantis">Romantis</option>
+                        <option value="dramatis">Dramatis</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tempat -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2">
+                    Tempat:
+                </label>
+                <input type="text" id="tempat" placeholder="perpustakaan" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition-colors"/>
+            </div>
+
+            <!-- Waktu -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                    Waktu:
+                </label>
+                <select id="waktu" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                    <option value="pagi hari" selected>pagi hari</option>
+                    <option value="siang hari">siang hari</option>
+                    <option value="sore hari">sore hari</option>
+                    <option value="malam hari">malam hari</option>
+                    <option value="golden hour">golden hour</option>
+                    <option value="blue hour">blue hour</option>
+                    <option value="tengah malam">tengah malam</option>
+                </select>
+            </div>
+
+            <!-- Sudut Kamera -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    Sudut Kamera:
+                </label>
+                <select id="sudutKamera" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                    <option value="eye-level" selected>eye-level</option>
+                    <option value="low angle">low angle</option>
+                    <option value="high angle">high angle</option>
+                    <option value="bird's eye view">bird's eye view</option>
+                    <option value="dutch angle">dutch angle</option>
+                    <option value="over the shoulder">over the shoulder</option>
+                    <option value="close-up">close-up</option>
+                    <option value="wide shot">wide shot</option>
+                </select>
+            </div>
+
+            <!-- Gerakan Kamera -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2">
+                    Gerakan Kamera:
+                </label>
+                <select id="gerakanKamera" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                    <option value="pan lambat" selected>pan lambat</option>
+                    <option value="pan cepat">pan cepat</option>
+                    <option value="tilt up">tilt up</option>
+                    <option value="tilt down">tilt down</option>
+                    <option value="zoom in">zoom in</option>
+                    <option value="zoom out">zoom out</option>
+                    <option value="dolly in">dolly in</option>
+                    <option value="dolly out">dolly out</option>
+                    <option value="tracking shot">tracking shot</option>
+                    <option value="crane shot">crane shot</option>
+                    <option value="handheld">handheld</option>
+                    <option value="steady cam">steady cam</option>
+                    <option value="static">static</option>
+                </select>
+            </div>
+
+            <!-- Pencahayaan -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    Pencahayaan:
+                </label>
+                <select id="pencahayaan" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                    <option value="natural light" selected>natural light</option>
+                    <option value="soft light">soft light</option>
+                    <option value="hard light">hard light</option>
+                    <option value="backlight">backlight</option>
+                    <option value="rim light">rim light</option>
+                    <option value="dramatic lighting">dramatic lighting</option>
+                    <option value="neon lighting">neon lighting</option>
+                    <option value="golden hour light">golden hour light</option>
+                    <option value="studio lighting">studio lighting</option>
+                    <option value="moody lighting">moody lighting</option>
+                    <option value="high key">high key</option>
+                    <option value="low key">low key</option>
+                </select>
+            </div>
+
+            <!-- Style Video -->
+            <div>
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="film" class="w-4 h-4"></i>
+                    Style Video:
+                </label>
+                <select id="styleVideo" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer">
+                    <option value="cinematic" selected>cinematic</option>
+                    <option value="documentary">documentary</option>
+                    <option value="vlog style">vlog style</option>
+                    <option value="music video">music video</option>
+                    <option value="commercial">commercial</option>
+                    <option value="artistic">artistic</option>
+                    <option value="vintage">vintage</option>
+                    <option value="modern">modern</option>
+                    <option value="minimalist">minimalist</option>
+                    <option value="dramatic">dramatic</option>
+                    <option value="dreamy">dreamy</option>
+                    <option value="gritty">gritty</option>
+                </select>
+            </div>
+
+            <!-- Audio & Sound -->
+            <div class="pt-2">
+                <label class="block text-emerald-400 text-sm font-semibold mb-2 flex items-center gap-2">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    Audio & Sound:
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-300 text-sm mb-1">Background Music:</label>
+                        <select id="backgroundMusic" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer text-sm">
+                            <option value="" selected>Tidak ada</option>
+                            <option value="calm ambient">Calm Ambient</option>
+                            <option value="upbeat music">Upbeat Music</option>
+                            <option value="cinematic orchestra">Cinematic Orchestra</option>
+                            <option value="lo-fi beats">Lo-fi Beats</option>
+                            <option value="jazz">Jazz</option>
+                            <option value="electronic">Electronic</option>
+                            <option value="piano melody">Piano Melody</option>
+                            <option value="epic trailer">Epic Trailer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 text-sm mb-1">Sound Effects:</label>
+                        <select id="soundEffects" class="w-full bg-slate-700 border-2 border-emerald-500 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-400 transition-colors cursor-pointer text-sm">
+                            <option value="" selected>Tidak ada</option>
+                            <option value="nature sounds">Nature Sounds</option>
+                            <option value="city ambiance">City Ambiance</option>
+                            <option value="rain sounds">Rain Sounds</option>
+                            <option value="crowd murmuring">Crowd Murmuring</option>
+                            <option value="keyboard typing">Keyboard Typing</option>
+                            <option value="page turning">Page Turning</option>
+                            <option value="footsteps">Footsteps</option>
+                            <option value="wind blowing">Wind Blowing</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex gap-3 pt-4">
+                <button id="generateBtn" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-emerald-500/50 transform hover:-translate-y-0.5">
+                    <i data-lucide="wand2" class="w-5 h-5"></i>
+                    Generate Prompt
+                </button>
+                <button id="resetBtn" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Generated Output dengan Tab (Baru) -->
+            <div id="outputContainer" class="mt-6 hidden">
+                <div class="bg-slate-700 border-2 border-emerald-500 rounded-xl overflow-hidden">
+                    <!-- Tab Navigation -->
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 flex items-center justify-between">
+                        <div class="flex gap-2">
+                            <button id="tabTextBtn" class="output-tab active px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2">
+                                <i data-lucide="type" class="w-4 h-4"></i>
+                                Teks Prompt
+                            </button>
+                            <button id="tabJsonBtn" class="output-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2">
+                                <i data-lucide="braces" class="w-4 h-4"></i>
+                                JSON Format
+                            </button>
+                        </div>
+                        <button id="copyOutputBtn" class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all duration-300 bg-white text-emerald-600 hover:bg-emerald-50">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span id="copyOutputText">Salin</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Tab Content: Teks Prompt -->
+                    <div id="textContent" class="p-4">
+                        <p id="generatedPromptText" class="text-white text-sm leading-relaxed break-words"></p>
+                    </div>
+                    
+                    <!-- Tab Content: JSON Format -->
+                    <div id="jsonContent" class="hidden p-4">
+                        <div class="json-preview">
+                            <pre><code id="generatedPromptJson" class="language-json"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watermark -->
+            <div class="text-center pt-4">
+                <p class="text-emerald-400 text-sm font-semibold opacity-50">
+                    @prompt.ideas
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+        
+        // State aplikasi
+        let currentPromptText = '';
+        let currentPromptJson = null;
+        let copied = false;
+        let copyTimeout = null;
+        
+        // Elemen DOM
+        const aksiInput = document.getElementById('aksi');
+        const ekspresiInput = document.getElementById('ekspresi');
+        const perkataanInput = document.getElementById('perkataan');
+        const tempatInput = document.getElementById('tempat');
+        const waktuSelect = document.getElementById('waktu');
+        const sudutKameraSelect = document.getElementById('sudutKamera');
+        const gerakanKameraSelect = document.getElementById('gerakanKamera');
+        const pencahayaanSelect = document.getElementById('pencahayaan');
+        const styleVideoSelect = document.getElementById('styleVideo');
+        const emosiPerkataanSelect = document.getElementById('emosiPerkataan');
+        const backgroundMusicSelect = document.getElementById('backgroundMusic');
+        const soundEffectsSelect = document.getElementById('soundEffects');
+        const usiaSelect = document.getElementById('usia');
+        const ciriLainnyaInput = document.getElementById('ciriLainnya');
+        const selectedCountSpan = document.getElementById('selectedCount');
+        
+        // Output elements
+        const outputContainer = document.getElementById('outputContainer');
+        const generatedPromptText = document.getElementById('generatedPromptText');
+        const generatedPromptJson = document.getElementById('generatedPromptJson');
+        const tabTextBtn = document.getElementById('tabTextBtn');
+        const tabJsonBtn = document.getElementById('tabJsonBtn');
+        const textContent = document.getElementById('textContent');
+        const jsonContent = document.getElementById('jsonContent');
+        const copyOutputBtn = document.getElementById('copyOutputBtn');
+        const copyOutputText = document.getElementById('copyOutputText');
+        
+        // Tombol
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Fungsi untuk mendapatkan checkbox yang dipilih
+        function getSelectedCheckboxes(groupName) {
+            const checkboxes = document.querySelectorAll(`input[name="${groupName}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+        
+        // Fungsi untuk menghitung total checkbox yang dipilih
+        function countSelectedCheckboxes() {
+            const allGroups = ['gender', 'penampilan', 'pakaian', 'profesi'];
+            let total = 0;
+            allGroups.forEach(group => {
+                total += document.querySelectorAll(`input[name="${group}"]:checked`).length;
+            });
+            selectedCountSpan.textContent = `${total} dipilih`;
+            return total;
+        }
+        
+        // Fungsi untuk mendapatkan tipe perkataan yang dipilih
+        function getTipePerkataan() {
+            const radioButtons = document.querySelectorAll('input[name="tipePerkataan"]');
+            for (const radio of radioButtons) {
+                if (radio.checked) return radio.value;
+            }
+            return 'dialog';
+        }
+        
+        // Fungsi untuk mendapatkan format output yang dipilih
+        function getOutputFormat() {
+            const radioButtons = document.querySelectorAll('input[name="outputFormat"]');
+            for (const radio of radioButtons) {
+                if (radio.checked) return radio.value;
+            }
+            return 'text';
+        }
+        
+        // Fungsi untuk mendapatkan deskripsi karakter
+        function getKarakterDescription() {
+            const karakterParts = [];
+            const genders = getSelectedCheckboxes('gender');
+            if (genders.length > 0) karakterParts.push(genders.join('/'));
+            const usia = usiaSelect.value;
+            if (usia) karakterParts.push(usia);
+            const penampilan = getSelectedCheckboxes('penampilan');
+            if (penampilan.length > 0) karakterParts.push(...penampilan);
+            const pakaian = getSelectedCheckboxes('pakaian');
+            if (pakaian.length > 0) karakterParts.push(`berpakaian ${pakaian.join(', ')}`);
+            const profesi = getSelectedCheckboxes('profesi');
+            if (profesi.length > 0) karakterParts.push(profesi.join(', '));
+            const ciriLainnya = ciriLainnyaInput.value.trim();
+            if (ciriLainnya) karakterParts.push(ciriLainnya);
+            return karakterParts;
+        }
+        
+        // Fungsi untuk mengumpulkan semua data form dalam objek
+        function collectFormData() {
+            return {
+                karakter: {
+                    gender: getSelectedCheckboxes('gender'),
+                    usia: usiaSelect.value,
+                    penampilan: getSelectedCheckboxes('penampilan'),
+                    pakaian: getSelectedCheckboxes('pakaian'),
+                    profesi: getSelectedCheckboxes('profesi'),
+                    ciriLainnya: ciriLainnyaInput.value.trim()
+                },
+                aksi: aksiInput.value.trim(),
+                ekspresi: ekspresiInput.value.trim(),
+                perkataan: {
+                    teks: perkataanInput.value.trim(),
+                    tipe: getTipePerkataan(),
+                    emosi: emosiPerkataanSelect.value
+                },
+                tempat: tempatInput.value.trim(),
+                waktu: waktuSelect.value,
+                kamera: {
+                    sudut: sudutKameraSelect.value,
+                    gerakan: gerakanKameraSelect.value
+                },
+                pencahayaan: pencahayaanSelect.value,
+                style: styleVideoSelect.value,
+                audio: {
+                    backgroundMusic: backgroundMusicSelect.value,
+                    soundEffects: soundEffectsSelect.value
+                },
+                teknis: [
+                    "professional videography",
+                    "high quality",
+                    "4K resolution",
+                    "smooth motion",
+                    "detailed",
+                    "well-composed",
+                    "clear audio",
+                    "realistic character"
+                ]
+            };
+        }
+        
+        // Fungsi untuk generate teks prompt
+        function generateTextPrompt(formData) {
+            const promptParts = [];
+            const karakterDescription = getKarakterDescription();
+            if (karakterDescription.length > 0) {
+                promptParts.push(`Video of a ${karakterDescription.join(', ')} ${formData.aksi}`);
+            } else {
+                promptParts.push(`Video of ${formData.aksi}`);
+            }
+            
+            if (formData.ekspresi) promptParts.push(`with ${formData.ekspresi} expression`);
+            
+            if (formData.perkataan.teks) {
+                let perkataanDesc = `${formData.perkataan.tipe}: "${formData.perkataan.teks}"`;
+                if (formData.perkataan.emosi) perkataanDesc += ` with ${formData.perkataan.emosi} tone`;
+                promptParts.push(perkataanDesc);
+            }
+            
+            if (formData.tempat) promptParts.push(`in ${formData.tempat}`);
+            promptParts.push(`during ${formData.waktu}`);
+            promptParts.push(`${formData.kamera.sudut} camera angle`);
+            promptParts.push(`${formData.kamera.gerakan} camera movement`);
+            promptParts.push(`${formData.pencahayaan}`);
+            promptParts.push(`${formData.style} style`);
+            
+            if (formData.audio.backgroundMusic || formData.audio.soundEffects) {
+                let audioDesc = 'with ';
+                if (formData.audio.backgroundMusic && formData.audio.soundEffects) {
+                    audioDesc += `${formData.audio.backgroundMusic} background music and ${formData.audio.soundEffects}`;
+                } else if (formData.audio.backgroundMusic) {
+                    audioDesc += `${formData.audio.backgroundMusic} background music`;
+                } else {
+                    audioDesc += `${formData.audio.soundEffects} sound effects`;
+                }
+                promptParts.push(audioDesc);
+            }
+            
+            return promptParts.join(', ') + ', ' + formData.teknis.join(', ');
+        }
+        
+        // Fungsi untuk generate prompt
+        function generatePrompt() {
+            const aksiValue = aksiInput.value.trim();
+            
+            if (!aksiValue) {
+                alert('Mohon isi field Aksi terlebih dahulu!');
+                aksiInput.focus();
+                return;
+            }
+            
+            const formData = collectFormData();
+            const textPrompt = generateTextPrompt(formData);
+            currentPromptText = textPrompt;
+            currentPromptJson = formData;
+            
+            // Update tampilan
+            generatedPromptText.textContent = textPrompt;
+            generatedPromptJson.textContent = JSON.stringify(formData, null, 2);
+            Prism.highlightElement(generatedPromptJson);
+            
+            outputContainer.classList.remove('hidden');
+            
+            // Tampilkan tab sesuai format yang dipilih
+            const outputFormat = getOutputFormat();
+            if (outputFormat === 'json') {
+                tabJsonBtn.click();
+            } else {
+                tabTextBtn.click();
+            }
+            
+            // Reset status salin
+            resetCopyButton();
+            
+            // Scroll ke output
+            outputContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // Fungsi untuk mereset tombol salin
+        function resetCopyButton() {
+            copied = false;
+            copyOutputBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all duration-300 bg-white text-emerald-600 hover:bg-emerald-50';
+            copyOutputText.textContent = 'Salin';
+            const copyIcon = copyOutputBtn.querySelector('i');
+            if (copyIcon) {
+                copyIcon.setAttribute('data-lucide', 'copy');
+                lucide.createIcons();
+            }
+            if (copyTimeout) {
+                clearTimeout(copyTimeout);
+                copyTimeout = null;
+            }
+        }
+        
+        // Fungsi untuk menyalin ke clipboard
+        function copyToClipboard() {
+            let contentToCopy = '';
+            const outputFormat = getOutputFormat();
+            const activeTab = document.querySelector('.output-tab.active');
+            
+            if (activeTab === tabJsonBtn || outputFormat === 'json') {
+                contentToCopy = JSON.stringify(currentPromptJson, null, 2);
+            } else {
+                contentToCopy = currentPromptText;
+            }
+            
+            if (!contentToCopy) {
+                alert('Belum ada prompt untuk disalin!');
+                return;
+            }
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(contentToCopy)
+                    .then(() => {
+                        copied = true;
+                        copyOutputBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all duration-300 bg-green-500 text-white';
+                        copyOutputText.textContent = 'Tersalin!';
+                        const copyIcon = copyOutputBtn.querySelector('i');
+                        if (copyIcon) {
+                            copyIcon.setAttribute('data-lucide', 'check');
+                            lucide.createIcons();
+                        }
+                        copyTimeout = setTimeout(resetCopyButton, 3000);
+                    })
+                    .catch(err => {
+                        console.error('Gagal menyalin:', err);
+                        fallbackCopyToClipboard(contentToCopy);
+                    });
+            } else {
+                fallbackCopyToClipboard(contentToCopy);
+            }
+        }
+        
+        function fallbackCopyToClipboard(content) {
+            const textArea = document.createElement('textarea');
+            textArea.value = content;
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    copied = true;
+                    copyOutputBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all duration-300 bg-green-500 text-white';
+                    copyOutputText.textContent = 'Tersalin!';
+                    const copyIcon = copyOutputBtn.querySelector('i');
+                    if (copyIcon) {
+                        copyIcon.setAttribute('data-lucide', 'check');
+                        lucide.createIcons();
+                    }
+                    copyTimeout = setTimeout(resetCopyButton, 3000);
+                } else {
+                    alert('Gagal menyalin prompt. Silakan salin manual.');
+                }
+            } catch (err) {
+                alert('Gagal menyalin prompt. Silakan salin manual.');
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+        
+        // Fungsi untuk reset form
+        function resetForm() {
+            aksiInput.value = '';
+            ekspresiInput.value = '';
+            perkataanInput.value = '';
+            tempatInput.value = '';
+            waktuSelect.value = 'pagi hari';
+            sudutKameraSelect.value = 'eye-level';
+            gerakanKameraSelect.value = 'pan lambat';
+            pencahayaanSelect.value = 'natural light';
+            styleVideoSelect.value = 'cinematic';
+            emosiPerkataanSelect.value = '';
+            backgroundMusicSelect.value = '';
+            soundEffectsSelect.value = '';
+            usiaSelect.value = '';
+            ciriLainnyaInput.value = '';
+            
+            const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+            allCheckboxes.forEach(cb => cb.checked = false);
+            
+            const dialogRadio = document.querySelector('input[value="dialog"]');
+            if (dialogRadio) dialogRadio.checked = true;
+            
+            const textFormatRadio = document.querySelector('input[value="text"]');
+            if (textFormatRadio) textFormatRadio.checked = true;
+            
+            selectedCountSpan.textContent = '0 dipilih';
+            currentPromptText = '';
+            currentPromptJson = null;
+            outputContainer.classList.add('hidden');
+            resetCopyButton();
+            aksiInput.focus();
+        }
+        
+        // Tab switching
+        tabTextBtn.addEventListener('click', () => {
+            tabTextBtn.classList.add('active');
+            tabJsonBtn.classList.remove('active');
+            textContent.classList.remove('hidden');
+            jsonContent.classList.add('hidden');
+        });
+        
+        tabJsonBtn.addEventListener('click', () => {
+            tabJsonBtn.classList.add('active');
+            tabTextBtn.classList.remove('active');
+            jsonContent.classList.remove('hidden');
+            textContent.classList.add('hidden');
+        });
+        
+        // Event Listeners
+        generateBtn.addEventListener('click', generatePrompt);
+        resetBtn.addEventListener('click', resetForm);
+        copyOutputBtn.addEventListener('click', copyToClipboard);
+        
+        // Checkbox counter
+        const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+        allCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', countSelectedCheckboxes);
+        });
+        
+        // Enter key untuk generate
+        const inputFields = [aksiInput, ekspresiInput, tempatInput, perkataanInput, ciriLainnyaInput];
+        inputFields.forEach(field => {
+            field.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    generatePrompt();
+                }
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                generatePrompt();
+            }
+            if (e.key === 'Escape') {
+                resetForm();
+            }
+        });
+        
+        // Preset karakter
+        document.addEventListener('DOMContentLoaded', function() {
+            const presetDiv = document.createElement('div');
+            presetDiv.className = 'mt-4 flex flex-wrap gap-2';
+            presetDiv.innerHTML = `
+                <button class="preset-btn bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs px-3 py-1 rounded-lg transition-colors" data-preset="pelajar">👨‍🎓 Pelajar</button>
+                <button class="preset-btn bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs px-3 py-1 rounded-lg transition-colors" data-preset="profesional">💼 Profesional</button>
+                <button class="preset-btn bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs px-3 py-1 rounded-lg transition-colors" data-preset="seniman">🎨 Seniman</button>
+                <button class="preset-btn bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs px-3 py-1 rounded-lg transition-colors" data-preset="atlet">🏃 Atlet</button>
+            `;
+            const ciriSection = document.querySelector('#ciriLainnya').closest('div');
+            ciriSection.appendChild(presetDiv);
+            
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const preset = this.dataset.preset;
+                    const allCheck = document.querySelectorAll('input[type="checkbox"]');
+                    allCheck.forEach(cb => cb.checked = false);
+                    
+                    switch(preset) {
+                        case 'pelajar':
+                            document.querySelector('input[value="male"]').checked = true;
+                            document.querySelector('input[value="rambut pendek"]').checked = true;
+                            document.querySelector('input[value="kasual"]').checked = true;
+                            document.querySelector('input[value="pelajar"]').checked = true;
+                            usiaSelect.value = 'remaja (13-19 tahun)';
+                            ciriLainnyaInput.value = 'membawa tas ransel, seragam sekolah';
+                            break;
+                        case 'profesional':
+                            document.querySelector('input[value="male"]').checked = true;
+                            document.querySelector('input[value="formal"]').checked = true;
+                            document.querySelector('input[value="profesional"]').checked = true;
+                            usiaSelect.value = 'dewasa muda (20-35 tahun)';
+                            ciriLainnyaInput.value = 'memegang laptop, tampil rapi';
+                            break;
+                        case 'seniman':
+                            document.querySelector('input[value="female"]').checked = true;
+                            document.querySelector('input[value="rambut panjang"]').checked = true;
+                            document.querySelector('input[value="bohemian"]').checked = true;
+                            document.querySelector('input[value="seniman"]').checked = true;
+                            usiaSelect.value = 'dewasa muda (20-35 tahun)';
+                            ciriLainnyaInput.value = 'tangan terdapat cat, kreatif';
+                            break;
+                        case 'atlet':
+                            document.querySelector('input[value="male"]').checked = true;
+                            document.querySelector('input[value="sporty"]').checked = true;
+                            document.querySelector('input[value="atlet"]').checked = true;
+                            usiaSelect.value = 'dewasa muda (20-35 tahun)';
+                            ciriLainnyaInput.value = 'tubuh atletis, berkeringat';
+                            break;
+                    }
+                    countSelectedCheckboxes();
+                    alert(`Preset "${preset}" telah diterapkan!`);
+                });
+            });
+            
+            countSelectedCheckboxes();
+        });
+    </script>
+</body>
+</html>
